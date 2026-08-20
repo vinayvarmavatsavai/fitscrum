@@ -1,0 +1,120 @@
+// Unit grid: 0.5 + (7 × 2) + 4 = 18.5
+$col-units-total: 18.5;
+$col-index-units: 0.5;
+$col-data-units: 2;
+$col-io-units: 4;
+
+@function col-percent($units) {
+  @return percentage($units / $col-units-total);
+}
+
+.logs-table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+
+  col.col-index {
+    width: col-percent($col-index-units); // ~2.7%
+  }
+
+  col.col-data {
+    width: col-percent($col-data-units); // ~10.8% each
+  }
+
+  col.col-io {
+    width: col-percent($col-io-units); // ~21.6%
+  }
+
+  th,
+  td {
+    padding: 8px 10px;
+    vertical-align: top;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Serial number — minimal footprint
+  th:first-child,
+  td:first-child {
+    padding: 8px 4px;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  // Middle columns share equal width; truncate long values
+  td:nth-child(n + 2):nth-child(-n + 8),
+  th:nth-child(n + 2):nth-child(-n + 8) {
+    max-width: 0;
+  }
+
+  .agent-name-cell {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .gpt-model-cell {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Payload / Response — wider column, content wraps normally
+  th.io-header,
+  td.io-cell {
+    white-space: normal;
+    overflow: visible;
+    min-width: 280px;
+    max-width: none;
+  }
+
+  .io-toggle {
+    background: none;
+    border: none;
+    color: #0066cc;
+    cursor: pointer;
+    padding: 0;
+    font-size: 13px;
+    text-decoration: underline;
+    white-space: nowrap;
+  }
+
+  .io-panel {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 8px;
+    box-sizing: border-box;
+  }
+
+  .io-block {
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    margin-bottom: 8px;
+    background: #fafafa;
+    overflow: auto;
+    max-height: 280px;
+
+    .io-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f0f0f0;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    pre {
+      margin: 0;
+      padding: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      font-family: Consolas, 'Courier New', monospace;
+    }
+  }
+}
