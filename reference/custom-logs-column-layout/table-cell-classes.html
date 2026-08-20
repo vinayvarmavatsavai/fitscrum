@@ -1,0 +1,31 @@
+<!-- Header: last column -->
+<th class="io-header">Payload / Response</th>
+
+<!-- Body: last column — io-panel expands inside this cell, NOT a colspan row -->
+<td class="io-cell">
+  <button type="button" class="io-toggle" (click)="row.expanded = !row.expanded">
+    input / output
+  </button>
+
+  <div class="io-panel" *ngIf="row.expanded">
+    <div class="io-block">
+      <div class="io-label">
+        Payload
+        <button type="button" class="copy-btn" (click)="copyToClipboard(row.payload, 'payload-' + i, $event)">
+          <!-- copy icon -->
+        </button>
+      </div>
+      <pre>{{ row.payload }}</pre>
+    </div>
+
+    <div class="io-block">
+      <div class="io-label">
+        Response
+        <button type="button" class="copy-btn" (click)="copyToClipboard(row.response, 'response-' + i, $event)">
+          <!-- copy icon -->
+        </button>
+      </div>
+      <pre>{{ row.response }}</pre>
+    </div>
+  </div>
+</td>
