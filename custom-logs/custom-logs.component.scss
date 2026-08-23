@@ -530,7 +530,8 @@
 
 .spans-table-wrap {
   margin-top: 16px;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: visible;
   border: 1px solid #e5e5e5;
   border-radius: 10px;
   -webkit-overflow-scrolling: touch;
@@ -539,7 +540,7 @@
 .spans-table {
   width: 100%;
   border-collapse: collapse;
-  min-width: 1100px;
+  min-width: 960px;
   table-layout: fixed;
 }
 
@@ -568,14 +569,15 @@
 
 .spans-table th:nth-child(2),
 .spans-table td:nth-child(2) {
-  width: 22%;
+  width: 14%;
+  text-align: left;
 }
 
 .spans-table th:nth-child(3),
 .spans-table td:nth-child(3),
 .spans-table th:nth-child(4),
 .spans-table td:nth-child(4) {
-  width: 15%;
+  width: 14%;
 }
 
 .spans-table th:nth-child(5),
@@ -597,12 +599,14 @@
 
 .spans-table th:nth-child(9),
 .spans-table td:nth-child(9) {
-  width: 9%;
+  width: 11%;
+  min-width: 100px;
 }
 
 .spans-table td.agent-name-cell {
-  overflow: visible;
+  overflow: hidden;
   white-space: normal;
+  word-break: break-word;
 }
 
 .index-cell {
@@ -725,7 +729,7 @@
 .agent-cell {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
   gap: 4px;
   width: 100%;
@@ -733,7 +737,7 @@
 
 .agent-name-cell {
   min-width: 0;
-  text-align: center;
+  text-align: left;
 }
 
 .agent-name-text {
@@ -743,7 +747,7 @@
   word-break: break-word;
   overflow-wrap: anywhere;
   line-height: 1.35;
-  text-align: center;
+  text-align: left;
 }
 
 .kind-badge {
@@ -772,6 +776,9 @@
 
 .io-cell {
   vertical-align: middle;
+  overflow: visible;
+  white-space: nowrap;
+  min-width: 100px;
 }
 
 .io-link {
