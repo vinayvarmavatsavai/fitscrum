@@ -250,13 +250,7 @@
           <td class="index-cell">{{ span.index }}</td>
           <td class="agent-name-cell">
             <div class="agent-cell">
-              <div class="cell-truncate-wrap">
-                <span class="cell-truncate-text">{{ span.agentName }}</span>
-                @if (needsCellMore(span.agentName, 38)) {
-                <button type="button" class="cell-more-btn"
-                  (click)="openCellDetailModal('Agent Name', span.agentName, $event)">...</button>
-                }
-              </div>
+              <span class="agent-name-text">{{ span.agentName }}</span>
               @if (span.category === 'CA_ORCH') {
               <span class="kind-badge kind-orch">ORCH</span>
               } @else if (span.kind === 'LLM') {

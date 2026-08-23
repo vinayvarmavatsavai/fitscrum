@@ -568,7 +568,7 @@
 
 .spans-table th:nth-child(2),
 .spans-table td:nth-child(2) {
-  width: 20%;
+  width: 22%;
 }
 
 .spans-table th:nth-child(3),
@@ -597,7 +597,12 @@
 
 .spans-table th:nth-child(9),
 .spans-table td:nth-child(9) {
-  width: 11%;
+  width: 9%;
+}
+
+.spans-table td.agent-name-cell {
+  overflow: visible;
+  white-space: normal;
 }
 
 .index-cell {
@@ -718,13 +723,12 @@
 }
 
 .agent-cell {
-  display: inline-flex;
-  flex-direction: row;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  max-width: 100%;
+  gap: 4px;
+  width: 100%;
 }
 
 .agent-name-cell {
@@ -732,9 +736,14 @@
   text-align: center;
 }
 
-.agent-cell .cell-truncate-wrap {
-  min-width: 0;
-  max-width: calc(100% - 48px);
+.agent-name-text {
+  display: block;
+  width: 100%;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  text-align: center;
 }
 
 .kind-badge {
