@@ -251,9 +251,7 @@
           <td class="agent-name-cell">
             <div class="agent-cell">
               <span class="agent-name-text">{{ span.agentName }}</span>
-              @if (span.category === 'CA_ORCH') {
-              <span class="kind-badge kind-orch">ORCH</span>
-              } @else if (span.kind === 'LLM') {
+              @if (span.kind === 'LLM' && span.category !== 'CA_ORCH') {
               <span class="kind-badge kind-llm">LLM</span>
               }
             </div>
