@@ -252,7 +252,7 @@
             <div class="agent-cell">
               <div class="cell-truncate-wrap">
                 <span class="cell-truncate-text">{{ span.agentName }}</span>
-                @if (needsCellMore(span.agentName, 26)) {
+                @if (needsCellMore(span.agentName, 38)) {
                 <button type="button" class="cell-more-btn"
                   (click)="openCellDetailModal('Agent Name', span.agentName, $event)">...</button>
                 }
@@ -267,7 +267,7 @@
           <td class="time-cell">
             <div class="cell-truncate-wrap">
               <span class="cell-truncate-text">{{ span.startTime }}</span>
-              @if (needsCellMore(span.startTime, 20)) {
+              @if (needsCellMore(span.startTime, 30)) {
               <button type="button" class="cell-more-btn"
                 (click)="openCellDetailModal('Start Time', span.startTime, $event)">...</button>
               }
@@ -276,7 +276,7 @@
           <td class="time-cell">
             <div class="cell-truncate-wrap">
               <span class="cell-truncate-text">{{ span.endTime }}</span>
-              @if (needsCellMore(span.endTime, 20)) {
+              @if (needsCellMore(span.endTime, 30)) {
               <button type="button" class="cell-more-btn"
                 (click)="openCellDetailModal('End Time', span.endTime, $event)">...</button>
               }
@@ -296,7 +296,7 @@
           <td class="gpt-model-cell">
             <div class="cell-truncate-wrap">
               <span class="cell-truncate-text">{{ span.gptModel }}</span>
-              @if (needsCellMore(span.gptModel, 18)) {
+              @if (needsCellMore(span.gptModel, 14)) {
               <button type="button" class="cell-more-btn"
                 (click)="openCellDetailModal('GPT Model', span.gptModel, $event)">...</button>
               }

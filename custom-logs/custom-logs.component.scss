@@ -567,22 +567,37 @@
 }
 
 .spans-table th:nth-child(2),
-.spans-table td:nth-child(2),
+.spans-table td:nth-child(2) {
+  width: 20%;
+}
+
 .spans-table th:nth-child(3),
 .spans-table td:nth-child(3),
 .spans-table th:nth-child(4),
-.spans-table td:nth-child(4),
+.spans-table td:nth-child(4) {
+  width: 15%;
+}
+
 .spans-table th:nth-child(5),
-.spans-table td:nth-child(5),
+.spans-table td:nth-child(5) {
+  width: 9%;
+}
+
 .spans-table th:nth-child(6),
 .spans-table td:nth-child(6),
 .spans-table th:nth-child(7),
-.spans-table td:nth-child(7),
+.spans-table td:nth-child(7) {
+  width: 8%;
+}
+
 .spans-table th:nth-child(8),
-.spans-table td:nth-child(8),
+.spans-table td:nth-child(8) {
+  width: 10%;
+}
+
 .spans-table th:nth-child(9),
 .spans-table td:nth-child(9) {
-  width: 12%;
+  width: 11%;
 }
 
 .index-cell {
