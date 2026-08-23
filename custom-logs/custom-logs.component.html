@@ -1,0 +1,334 @@
+<app-admin-panel-header [isUtilityLayout]="true"></app-admin-panel-header>
+
+@if (isUserAuthorized==undefined) {
+<div style="height: 50vh;"></div>
+}
+
+@if (isUserAuthorized==true) {
+<div class="container-title">
+  <a class="icon-arrow-back" (click)="onBackClick()"></a>
+  <span class="cont-title">Custom Logs</span>
+</div>
+
+<div class="download-container">
+  <mat-form-field appearance="outline" class="request-field">
+    <mat-label>Request ID</mat-label>
+    <input type="text" matInput placeholder="Enter Request ID" [formControl]="requestIdControl">
+  </mat-form-field>
+
+  <div class="action-row">
+    <button mat-raised-button class="load-btn" [disabled]="isLoading" (click)="loadLogs()">
+      Load
+    </button>
+    <button mat-raised-button class="download-btn" (click)="downloadLogs()">
+      Download
+    </button>
+  </div>
+</div>
+
+@if (showObservability) {
+<div class="observability-wrap" (click)="closeFiltersPanel()">
+  <div class="obs-header">
+    <div class="obs-header-left">
+      <h2 class="obs-title">Observability</h2>
+      <div class="obs-request-id">request_id: {{ activeRequestId }}</div>
+    </div>
+
+    <div class="obs-header-right" (click)="$event.stopPropagation()">
+      <button type="button" class="filters-btn" [class.active]="filtersOpen || hasActiveFilters"
+        (click)="toggleFiltersPanel($event)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16l-6 7v5l-4 2v-7L4 6z" />
+        </svg>
+        Filters
+        @if (hasAgentNameFilter) {
+        <span class="filters-badge">{{ selectedAgentNames.size }}</span>
+        }
+      </button>
+
+      @if (filtersOpen) {
+      <div class="filters-panel" (click)="$event.stopPropagation()">
+        <div class="filters-section">
+          <div class="filters-section-title">Duration unit</div>
+          <div class="duration-unit-toggle">
+            <button type="button" class="unit-btn" [class.active]="durationUnit === 'SEC'"
+              (click)="setDurationUnit('SEC', $event)">Sec</button>
+            <button type="button" class="unit-btn" [class.active]="durationUnit === 'MIN'"
+              (click)="setDurationUnit('MIN', $event)">Min</button>
+          </div>
+        </div>
+
+        <div class="filters-section">
+          <div class="filters-section-title">Agent name</div>
+          <input class="agent-filter-search" type="text" placeholder="Search agents..."
+            [(ngModel)]="agentFilterSearch" />
+
+          <div class="agent-filter-actions">
+            <button type="button" (click)="selectAllAgents()">Select all</button>
+            <button type="button" (click)="clearAgentNameFilter()">Clear</button>
+          </div>
+
+          <div class="agent-filter-list">
+            @for (name of filteredAgentNameOptions; track name) {
+            <label class="agent-filter-item">
+              <input type="checkbox" [checked]="isAgentSelected(name)" (change)="toggleAgentName(name)" />
+              <span>{{ name }}</span>
+            </label>
+            }
+            @if (filteredAgentNameOptions.length === 0) {
+            <div class="agent-filter-empty">No agents</div>
+            }
+          </div>
+        </div>
+
+        <div class="filters-footer">
+          <button type="button" class="link-btn" (click)="clearAllFilters($event)">Reset filters</button>
+          <button type="button" class="link-btn" (click)="closeFiltersPanel()">Close</button>
+        </div>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div class="metric-row">
+    <div class="metric-card" [class.active]="activeFilter === 'ALL'" (click)="setFilter('ALL')" title="Show all spans">
+      <div class="metric-value">{{ metrics.spans }}</div>
+      <div class="metric-label">SPANS</div>
+    </div>
+
+    <div class="metric-card" [class.active]="activeFilter === 'AGENTS'" (click)="setFilter('AGENTS')"
+      title="Show agent logs">
+      <div class="metric-value">{{ metrics.agentCalls }}</div>
+      <div class="metric-label">AGENTS</div>
+    </div>
+
+    <div class="metric-card" [class.active]="activeFilter === 'CA_ORCH'" (click)="setFilter('CA_ORCH')"
+      title="Show CA Orchestrator logs">
+      <div class="metric-value">{{ metrics.llmCalls }}</div>
+      <div class="metric-label">CA Orchestrator</div>
+    </div>
+
+    <div class="metric-card errors-card" [class.active]="activeFilter === 'ERRORS'" (click)="setFilter('ERRORS')"
+      title="Show error logs">
+      <div class="metric-value" [class.error-text]="metrics.errors > 0">{{ metrics.errors }}</div>
+      <div class="metric-label">ERRORS</div>
+    </div>
+
+    <div class="metric-card" [class.active]="activeFilter === 'TOKENS'" (click)="setFilter('TOKENS')"
+      title="Show rows with tokens">
+      <div class="metric-value">{{ metrics.totalTokens }}</div>
+      <div class="metric-label">TOTAL TOKENS</div>
+    </div>
+
+    <div class="metric-card duration-card" [title]="metricsDurationHover" (click)="toggleDurationBreakdown($event)">
+      <div class="metric-value">{{ metricsDurationDisplay }}</div>
+      <div class="metric-label">DURATION</div>
+    </div>
+
+    <div class="metric-card metric-card-static" [title]="metrics.models || 'No models'">
+      <div class="metric-value models-value">{{ metrics.models }}</div>
+      <div class="metric-label">MODELS</div>
+    </div>
+  </div>
+
+  @if (durationBreakdownOpen) {
+  <div class="duration-modal-backdrop" (click)="closeDurationBreakdown()">
+    <div class="duration-modal" (click)="$event.stopPropagation()">
+      <div class="duration-modal-header">
+        <span>Duration by agent</span>
+        <button type="button" class="link-btn" (click)="closeDurationBreakdown()">Close</button>
+      </div>
+      <table class="duration-breakdown-table">
+        <thead>
+          <tr>
+            <th>AGENT NAME</th>
+            <th>SPANS</th>
+            <th>TOTAL DURATION</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of agentDurationBreakdown; track row.name) {
+          <tr>
+            <td>{{ row.name }}</td>
+            <td>{{ row.count }}</td>
+            <td>{{ formatDurationByUnit(row.durationMs) }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  }
+
+  @if (cellDetailModal) {
+  <div class="cell-detail-backdrop" (click)="closeCellDetailModal()">
+    <div class="cell-detail-modal" (click)="$event.stopPropagation()">
+      <div class="cell-detail-header">
+        <span>{{ cellDetailModal.title }}</span>
+        <button type="button" class="link-btn" (click)="closeCellDetailModal()">Close</button>
+      </div>
+      <pre class="cell-detail-content">{{ cellDetailModal.content }}</pre>
+    </div>
+  </div>
+  }
+
+  @if (selectedIoSpan) {
+  <div class="io-modal-backdrop" (click)="closeIoModal()">
+    <div class="io-modal" (click)="$event.stopPropagation()">
+      <div class="io-modal-header">
+        <span>Input / Output — {{ selectedIoSpan.agentName }} (#{{ selectedIoSpan.index }})</span>
+        <button type="button" class="link-btn" (click)="closeIoModal()">Close</button>
+      </div>
+      <div class="io-modal-body">
+        <div class="io-block">
+          <div class="io-block-header">
+            <div class="io-heading">Payload</div>
+            <button
+              type="button"
+              class="copy-btn"
+              (click)="copyToClipboard(selectedIoSpan.inputText, 'payload-' + selectedIoSpan.index, $event)"
+              title="Copy payload">
+              @if (copiedField === 'payload-' + selectedIoSpan.index) {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.5">
+                <path d="M5 12l5 5L20 7" />
+              </svg>
+              } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              }
+            </button>
+          </div>
+          <pre>{{ selectedIoSpan.inputText }}</pre>
+        </div>
+        <div class="io-block">
+          <div class="io-block-header">
+            <div class="io-heading">Response</div>
+            <button
+              type="button"
+              class="copy-btn"
+              (click)="copyToClipboard(selectedIoSpan.outputText, 'response-' + selectedIoSpan.index, $event)"
+              title="Copy response">
+              @if (copiedField === 'response-' + selectedIoSpan.index) {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2e7d32" stroke-width="2.5">
+                <path d="M5 12l5 5L20 7" />
+              </svg>
+              } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+              </svg>
+              }
+            </button>
+          </div>
+          <pre>{{ selectedIoSpan.outputText }}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <div class="spans-table-wrap">
+    <table class="spans-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>AGENT NAME</th>
+          <th>START TIME</th>
+          <th>END TIME</th>
+          <th>DURATION</th>
+          <th>STATUS</th>
+          <th>TOKENS</th>
+          <th>GPT MODEL</th>
+          <th>PAYLOAD / RESPONSE</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (span of visibleSpans; track span.index) {
+        <tr [class.error-row]="span.status === 'ERROR'">
+          <td class="index-cell">{{ span.index }}</td>
+          <td class="agent-name-cell">
+            <div class="agent-cell">
+              <div class="cell-truncate-wrap">
+                <span class="cell-truncate-text">{{ span.agentName }}</span>
+                @if (needsCellMore(span.agentName, 26)) {
+                <button type="button" class="cell-more-btn"
+                  (click)="openCellDetailModal('Agent Name', span.agentName, $event)">...</button>
+                }
+              </div>
+              @if (span.category === 'CA_ORCH') {
+              <span class="kind-badge kind-orch">ORCH</span>
+              } @else if (span.kind === 'LLM') {
+              <span class="kind-badge kind-llm">LLM</span>
+              }
+            </div>
+          </td>
+          <td class="time-cell">
+            <div class="cell-truncate-wrap">
+              <span class="cell-truncate-text">{{ span.startTime }}</span>
+              @if (needsCellMore(span.startTime, 20)) {
+              <button type="button" class="cell-more-btn"
+                (click)="openCellDetailModal('Start Time', span.startTime, $event)">...</button>
+              }
+            </div>
+          </td>
+          <td class="time-cell">
+            <div class="cell-truncate-wrap">
+              <span class="cell-truncate-text">{{ span.endTime }}</span>
+              @if (needsCellMore(span.endTime, 20)) {
+              <button type="button" class="cell-more-btn"
+                (click)="openCellDetailModal('End Time', span.endTime, $event)">...</button>
+              }
+            </div>
+          </td>
+          <td class="duration-cell">
+            <div class="cell-truncate-wrap">
+              <span class="cell-truncate-text">{{ formatDurationByUnit(span.durationMs) }}</span>
+            </div>
+          </td>
+          <td class="status-cell">
+            <span [class.status-ok]="span.status === 'OK'" [class.status-error]="span.status === 'ERROR'">
+              {{ span.status }}
+            </span>
+          </td>
+          <td class="tokens-cell">{{ span.tokens }}</td>
+          <td class="gpt-model-cell">
+            <div class="cell-truncate-wrap">
+              <span class="cell-truncate-text">{{ span.gptModel }}</span>
+              @if (needsCellMore(span.gptModel, 18)) {
+              <button type="button" class="cell-more-btn"
+                (click)="openCellDetailModal('GPT Model', span.gptModel, $event)">...</button>
+              }
+            </div>
+          </td>
+          <td class="io-cell">
+            <button type="button" class="io-link" (click)="openIoModal(span.index, $event)">
+              input / output
+            </button>
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+}
+}
+
+@if (isUserAuthorized==false) {
+<div class="restricted-wrapper">
+  <div class="restricted-card">
+    <div class="lock-icon">
+      <span>🔒</span>
+    </div>
+    <h1>User Access Restricted</h1>
+    <p>
+      You do not have permission to access this page.
+      Please contact your administrator for access rights.
+    </p>
+  </div>
+</div>
+}
+
+<app-admin-panel-footer></app-admin-panel-footer>
