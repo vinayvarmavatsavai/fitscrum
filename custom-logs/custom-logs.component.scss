@@ -547,7 +547,7 @@
 .spans-table td {
   padding: 10px 8px;
   border-bottom: 1px solid #e5e5e5;
-  text-align: left;
+  text-align: center;
   vertical-align: middle;
   font-size: 14px;
   line-height: 20px;
@@ -559,13 +559,11 @@
   background: #fafafa;
   font-weight: 500;
   white-space: nowrap;
-  text-align: center;
 }
 
 .spans-table th:nth-child(1),
 .spans-table td:nth-child(1) {
   width: 4%;
-  text-align: center;
 }
 
 .spans-table th:nth-child(2),
@@ -588,13 +586,13 @@
 }
 
 .index-cell {
-  text-align: center;
   white-space: nowrap;
 }
 
 .cell-truncate-wrap {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   min-width: 0;
   max-width: 100%;
@@ -605,7 +603,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   min-width: 0;
-  flex: 1;
+  max-width: 100%;
+  text-align: center;
 }
 
 .cell-more-btn {
@@ -697,7 +696,6 @@
 .status-cell,
 .tokens-cell {
   white-space: nowrap;
-  text-align: center;
 }
 
 .gpt-model-cell {
@@ -705,20 +703,23 @@
 }
 
 .agent-cell {
-  display: flex;
+  display: inline-flex;
   flex-direction: row;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .agent-name-cell {
   min-width: 0;
+  text-align: center;
 }
 
 .agent-cell .cell-truncate-wrap {
-  flex: 1;
   min-width: 0;
+  max-width: calc(100% - 48px);
 }
 
 .kind-badge {
@@ -746,7 +747,6 @@
 }
 
 .io-cell {
-  text-align: center;
   vertical-align: middle;
 }
 
