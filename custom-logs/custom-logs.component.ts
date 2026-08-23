@@ -452,6 +452,11 @@ export class CustomLogsComponent implements OnInit {
     return 'AGENT';
   }
 
+  private detectKind(row: any): 'LLM' | 'AGENT' {
+    const tokens = this.extractTokens(row);
+    return tokens > 0 ? 'LLM' : 'AGENT';
+  }
+
   private extractGptModel(row: any): string {
     const top = String(this.getCol(row, ['GPTModel', 'GPTMode', 'Model']) || '').trim();
 
@@ -639,11 +644,11 @@ export class CustomLogsComponent implements OnInit {
     const mapped = safeRows.map((row, idx) => {
       const timing = timings[idx];
       const agentName = this.resolveAgentName(row, idx);
-      const tokens = this.toNumber(row?.LLMTokenTaken) || this.extractTokens(row);
+      const kind = this.detectKind(row);
+      const tokens = row?.LLMTokenTaken || 0;
       const category = this.categorizeSpan(row, agentName, tokens);
-      const kind = tokens > 0 ? 'LLM' : 'AGENT';
       const status = this.detectStatus(row);
-      const gptModel = String(this.getCol(row, ['GPTModel', 'GPTMode']) || '').trim() || '-';
+      const gptModel = row?.GPTModel || 'Gpt-4.1';
 
       let inputText = '';
       let outputText = '';
@@ -690,7 +695,7 @@ export class CustomLogsComponent implements OnInit {
 
     const models = mapped
       .map(s => s.gptModel)
-      .filter((m: string) => !!m && m !== '-')
+      .filter((m: string) => !!m)
       .filter((m: string, i: number, arr: string[]) => arr.indexOf(m) === i);
 
     this.metrics = {
